@@ -6,8 +6,8 @@ backend/ ├── src/ │ ├── main/ │ │ ├── java/com/examassis
 
 ## Диаграмма компонентов
 
-![Диаграмма компонентов.jpg](images/Backend-—-Структура-проекта/img01.jpg)
+![Диаграмма компонентов.jpg](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%A1%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0/img01.jpg)
 
 ## Диаграмма зависимостей
 
-![image-20261130-141432992.png](images/Backend-—-Структура-проекта/img02.png)
+![image-20261130-141432992.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%A1%D1%82%D1%80%D1%83%D0%BA%D1%82%D1%83%D1%80%D0%B0-%D0%BF%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D0%B0/img02.png)

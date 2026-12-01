@@ -4,19 +4,19 @@
 
 ### 1. Аутентификация и выпуск токенов
 
-![image-20261130-150447984.png](images/Backend-—-Бизнес-логика/img01.png)
+![image-20261130-150447984.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img01.png)
 
 **Refresh и logout**
 
-![image-20261130-150612882.png](images/Backend-—-Бизнес-логика/img02.png)
+![image-20261130-150612882.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img02.png)
 
 **Вход через VK ID**
 
-![image-20261130-150721367.png](images/Backend-—-Бизнес-логика/img03.png)
+![image-20261130-150721367.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img03.png)
 
 ### 2. Загрузка и индексация материала
 
-![image-20261130-151042589.png](images/Backend-—-Бизнес-логика/img04.png)
+![image-20261130-151042589.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img04.png)
 
 Особенности:
 
@@ -64,7 +64,7 @@ Error: Parse error on line 2: ...([GET /api/attempts/{attemptId}]) --> B[ ------
 
 **Enum:** materials.enums.StatusMaterial → processing, ready, error.
 
-![image-20261130-151736465.png](images/Backend-—-Бизнес-логика/img05.png)
+![image-20261130-151736465.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img05.png)
 
 | Из | В | Триггер | Где в коде |
 | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ QUEUED отсутствует. Backend всегда явно пишет processi
 
 **Enum:** tests.enums.TestStatus → creating, created, passed, error.
 
-![image-20261130-151818050.png](images/Backend-—-Бизнес-логика/img06.png)
+![image-20261130-151818050.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img06.png)
 
 | Из | В | Триггер | Где в коде |
 | --- | --- | --- | --- |
@@ -141,7 +141,7 @@ error — терминальное состояние для автоматик�
 
 **Enum:** messaging.enums.StatusTask → processing, finished, error.
 
-![image-20261130-151834434.png](images/Backend-—-Бизнес-логика/img07.png)
+![image-20261130-151834434.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img07.png)
 
 | Из | В | Триггер | Где в коде |
 | --- | --- | --- | --- |
@@ -172,7 +172,7 @@ finished_at в TasksService не проставляется — колонка �
 
 Отдельного enum нет. Состояние выводится из finished_at и отдаётся в API как processing / finished.
 
-![image-20261130-151855667.png](images/Backend-—-Бизнес-логика/img08.png)
+![image-20261130-151855667.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img08.png)
 
 | Из | В | Триггер | Где в коде |
 | --- | --- | --- | --- |
@@ -200,7 +200,7 @@ processing. Повторной постановки задачи нет — эт
 
 #### Связанная машина: ответ попытки — attempt_answers
 
-![image-20261130-151915735.png](images/Backend-—-Бизнес-логика/img09.png)
+![image-20261130-151915735.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img09.png)
 
 | Поле | До проверки | После проверки |
 | --- | --- | --- |
@@ -214,7 +214,7 @@ processing. Повторной постановки задачи нет — эт
 
 ### 5. Refresh-токен — refresh_tokens
 
-![image-20261130-151927951.png](images/Backend-—-Бизнес-логика/img10.png)
+![image-20261130-151927951.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B8%D0%B7%D0%BD%D0%B5%D1%81-%D0%BB%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0/img10.png)
 
 | Из | В | Триггер | Где в коде |
 | --- | --- | --- | --- |

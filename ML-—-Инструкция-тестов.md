@@ -28,4 +28,4 @@
 
 Максимум: 30
 
-![image-20261031-124108543.png](images/ML-—-Инструкция-тестов/img01.png)
+![image-20261031-124108543.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/ML-%E2%80%94-%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BA%D1%86%D0%B8%D1%8F-%D1%82%D0%B5%D1%81%D1%82%D0%BE%D0%B2/img01.png)

@@ -12,10 +12,10 @@
 
 в Main коде осуществяется основной поток работы: вызов сервисов и вывод результатов в терминале
 
-![image-20261006-114711446.png](images/ML-—-RAG/img01.png)
+![image-20261006-114711446.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/ML-%E2%80%94-RAG/img01.png)
 
 ## Итог
 
 Работу базовой реализации RAG c pdf обработкой файлов
 
-![image-20261006-114539122.png](images/ML-—-RAG/img02.png)
+![image-20261006-114539122.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/ML-%E2%80%94-RAG/img02.png)

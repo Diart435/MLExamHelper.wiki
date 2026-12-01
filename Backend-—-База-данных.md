@@ -251,7 +251,7 @@ Refresh-токены для обновления JWT-сессий пользов
 
 ### 5. Диаграмма связей (IDEF1X)
 
-![Без имени.jpg](images/Backend-—-База-данных/img01.jpg)
+![Без имени.jpg](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img01.jpg)
 
 Прямоугольник — независимая сущность с собственным суррогатным PK; связи с родителями неидентифицирующие (пунктирные).
 
@@ -269,23 +269,23 @@ FK — внешний ключ; AK — альтернативный ключ (UN
 
 #### 6.1 Регистрация и сессии
 
-![image-20261130-142726243.png](images/Backend-—-База-данных/img02.png)
+![image-20261130-142726243.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img02.png)
 
 #### 6.2 Материалы и индексация
 
-![image-20261130-142755727.png](images/Backend-—-База-данных/img03.png)
+![image-20261130-142755727.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img03.png)
 
 #### 6.3 Генерация теста
 
-![image-20261130-142819811.png](images/Backend-—-База-данных/img04.png)
+![image-20261130-142819811.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img04.png)
 
 #### 6.4 Сдача и проверка попытки
 
-![image-20261130-142848695.png](images/Backend-—-База-данных/img05.png)
+![image-20261130-142848695.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img05.png)
 
 ### 7. Каскады удаления
 
-![image-20261130-142913746.png](images/Backend-—-База-данных/img06.png)
+![image-20261130-142913746.png](https://raw.githubusercontent.com/wiki/Diart435/MLExamHelper/images/Backend-%E2%80%94-%D0%91%D0%B0%D0%B7%D0%B0-%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85/img06.png)
 
 | **Дейст**вие | Что удаляется в БД | Что происходит с S3 |
 | --- | --- | --- |
