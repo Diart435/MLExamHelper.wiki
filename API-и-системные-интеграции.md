@@ -295,19 +295,3 @@
 - `403` для чужого курса/материала/теста и `404` для чужой попытки — это разные модели сокрытия, их нельзя унифицировать на клиенте без изменения backend.
 
 ---
-
-## 7. Чек-лист приведения контракта в порядок
-
-1. Заменить в `CreateTestPage.tsx` вызов `/courses/{courseId}/tests/generate` на `POST /api/tests` с телом `{ courseId, title, difficulty, materialIds }`.
-2. Убрать из frontend `mode`, `timeLimitMinutes`, `questionCount` либо добавить эти поля в backend-контракт и в `CreateTestRequest` (сейчас backend их игнорирует).
-3. Подключить `TestsPage` к `GET /api/tests` вместо `MOCK_TESTS`.
-4. Реализовать экран прохождения: `GET /tests/{id}/questions` → `POST /tests/{id}/attempts` → polling `GET /attempts/{id}`.
-5. Заменить `N × DELETE /materials/{id}` на `DELETE /api/materials/bulk` (не забыть `{ data }` в Axios).
-6. Добавить в `CoursesResponse` `materialsCount`, `testsCount`, `progress`, `createdAt` либо отдельный агрегат-эндпоинт; убрать подстановку нулей в `mapCourseDtoToUI`.
-7. Добавить `sourceChunkId`/ссылку на фрагмент в `QuestionResponse`, если UI должен показывать источник вопроса (сейчас поле хранится, но не отдаётся).
-8. Реализовать страницы `ResultsPage` и `AnalyticsPage` на реальных endpoint'ах; сейчас это заглушки.
-9. При проектировании link/video-материалов расширить `TypeMaterial`, `POST /materials/upload` и контракт ML — сейчас поддержаны только PDF/DOCX.
-10. Унифицировать регистр enum'ов: либо добавить `@JsonValue`/`@JsonCreator` на `TestStatus` и `TestDifficulty`, либо зафиксировать в OpenAPI фактический формат (`CREATING` в ответе, `easy` во входе).
-11. Унифицировать имена полей ответа: `questionId` + `student_answer` во входе, `questionId` + `studentAnswer` в ответе.
-12. Добавить contract-тесты (OpenAPI/Schemathesis) на соответствие DTO и кодов ответов.
-
