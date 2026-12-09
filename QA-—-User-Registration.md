@@ -2,42 +2,43 @@
 
 **TEST CASES РЕГИСТРАЦИЯ ПОЛЬЗОВАТЕЛЯ**
 
-Java/Spring Boot backend • Python API automation • US-01
+Java/Spring Boot API • React frontend • US-01
 
 | **Документ** | Регистрация пользователя |
 | --- | --- |
 | **User Story** | US-01 |
-| **Endpoint** | POST /auth/register |
-| **Token behavior** | Токены возвращаются; auto-login отсутствует |
+| **Endpoint** | POST /api/auth/register |
+| **Token behavior** | accessToken — в теле ответа; refresh token — в HttpOnly cookie; текущий UI выполняет auto-login |
 | **Автоматизация** | Python + pytest + httpx |
 
 ## 1. Цель и область
 
-Документ описывает регистрацию пользователя с учётом обновлённых правил: auto-login после регистрации не выполняется, но API возвращает accessToken и refreshToken. Frontend и backend пока не соединены, поэтому UI-проверка auto-login отмечена как отложенная.
+Документ описывает двухшаговую регистрацию через /main-register и /register, POST /api/auth/register, выдачу access token в теле ответа и refresh token через HttpOnly cookie. Требование QA — не выполнять auto-login после регистрации; текущая реализация ему противоречит.
 
 ## 2. Актуальные правила токенов
 
 | **Параметр** | **Правило** |
 | --- | --- |
 | Auto-login после регистрации | Нет; наличие токенов в API-ответе не означает автоматический вход на frontend. |
-| Токены после регистрации | Да: accessToken и refreshToken входят в AuthResponse. |
-| Login | Возвращает новую AuthResponse с access/refresh tokens. |
-| Refresh endpoint | POST /auth/refresh. |
-| Refresh response | Возвращается новая пара accessToken и refreshToken. |
-| Rotation | Да; старый refresh token после успешного refresh повторно использовать нельзя. |
+| Токены после регистрации | В AuthResponse есть accessToken; refresh token передаётся в HttpOnly cookie refresh_token. |
+| Login | Возвращает AuthResponse с accessToken; refresh token устанавливается в HttpOnly cookie. |
+| Refresh endpoint | POST /api/auth/refresh; refresh token читается из cookie. |
+| Refresh response | Возвращается новый accessToken; refresh token обновляется в cookie. |
+| Rotation | Да; после успешного refresh старый refresh token отзывается. |
 | Access token TTL | 60 минут. |
-| Истёкший access token | Защищённый запрос отклоняется Spring Security; клиент выполняет refresh и повторяет запрос. |
-| Невалидный/отозванный refresh token | Автоматическое обновление невозможно; требуется повторная авторизация. |
+| Refresh cookie TTL | 7 дней; HttpOnly. |
+| Истёкший access token | Клиент на 401 вызывает POST /api/auth/refresh с refresh_token cookie, сохраняет новый accessToken и повторяет запрос. |
+| Невалидный/отозванный refresh token | Refresh отклоняется; требуется повторная авторизация. |
 
 ## 3. API-контракт
 
 | **Элемент** | **Значение** |
 | --- | --- |
 | Request DTO | RegisterRequest: email, password, firstName, lastName |
-| Endpoint | POST /auth/register |
-| Response | AuthResponse: userId, email, firstName, lastName, accessToken, refreshToken |
-| Success status | Ожидаемо 201 Created; окончательно подтвердить в OpenAPI |
-| Frontend behavior | После регистрации auto-login не выполняется; UI не переводит пользователя в защищённую область автоматически. |
+| Endpoint | POST /api/auth/register |
+| Response | AuthResponse body: userId, email, firstName, lastName, accessToken; refresh_token — Set-Cookie |
+| Success status | 201 Created (AuthController) |
+| Frontend behavior | Требование: auto-login после регистрации не выполняется. Текущая реализация вызывает authStore.register и переводит пользователя в /menu; это расхождение отмечено в REG-001/002. |
 
 ## 4. Тестовые данные
 
@@ -53,7 +54,7 @@ Java/Spring Boot backend • Python API automation • US-01
 | **ID** | **Название** | **Приоритет** | **Тип** | **Авто** |
 | --- | --- | --- | --- | --- |
 | REG-001 | Успешная регистрация с выдачей токенов | P0 | Positive/API | Да |
-| REG-002 | Отсутствие auto-login после регистрации | P0 | Integration/UI | После интеграции FE |
+| REG-002 | Отсутствие auto-login после регистрации | P0 | Integration/UI | Да |
 | REG-003 | Существующий email | P0 | Negative/API | Да |
 | REG-004 | Некорректный email | P1 | Validation/API | Да |
 | REG-005 | Пароль вне диапазона 8–20 | P1 | Boundary/API | Да |
@@ -61,12 +62,12 @@ Java/Spring Boot backend • Python API automation • US-01
 | REG-007 | Имя/фамилия длиннее 100 | P1 | Boundary/API | Да |
 | REG-008 | AuthResponse без секретных полей | P0 | Security/API | Да |
 
-### REG-001 — Регистрация возвращает токены без auto-login
+### REG-001 — Успешная регистрация и проверка поведения после регистрации
 
 | **Предусловия** | Пользователь с уникальным email отсутствует; backend доступен. |
 | --- | --- |
 | **Приоритет** | P0 / Critical |
-| **Endpoint** | POST /auth/register |
+| **Endpoint** | POST /api/auth/register |
 
 #### Шаги
 
@@ -84,11 +85,11 @@ Java/Spring Boot backend • Python API automation • US-01
 
 Возвращается согласованный успешный статус, ожидаемо 201.
 
-Есть userId, email, firstName, lastName, accessToken и refreshToken.
+Есть userId, email, firstName, lastName и accessToken в теле. Refresh token приходит только в Set-Cookie: refresh_token; поля refreshToken в AuthResponse нет.
 
 Пароль и passwordHash отсутствуют.
 
-UI не выполняет auto-login; API-тест проверяет только выдачу токенов, UI-проверка выполняется после интеграции FE/BE.
+Требование: UI не выполняет auto-login. По текущему коду authStore.register сохраняет accessToken и устанавливает isAuthenticated=true, после чего RegisterPage переводит пользователя в /menu. Результат сверки с требованием: Fail.
 
 ### REG-002 — Auto-login после регистрации не выполняется
 
@@ -111,7 +112,7 @@ UI не выполняет auto-login; API-тест проверяет толь�
 
 Регистрация успешна.
 
-Пользователь не переводится автоматически на защищённую страницу.
+Ожидаемое требованием поведение: пользователь не переводится автоматически на защищённую страницу. Текущий код сохраняет accessToken, устанавливает авторизацию и направляет пользователя в /menu. Результат сверки: Fail.
 
 Открывается login или показывается согласованное сообщение о необходимости входа.
 
@@ -130,7 +131,7 @@ UI не выполняет auto-login; API-тест проверяет толь�
 
 #### Ожидаемый результат
 
-Второй запрос отклоняется, обычно 409 Conflict.
+Второй запрос отклоняется с 409 Conflict.
 
 Новая запись не создаётся.
 
@@ -154,7 +155,7 @@ UI не выполняет auto-login; API-тест проверяет толь�
 
 #### Ожидаемый результат
 
-Каждый невалидный запрос возвращает 400/422 согласно OpenAPI.
+Каждый невалидный запрос возвращает 400 Bad Request.
 
 Пользователь не создаётся.
 
@@ -175,42 +176,31 @@ UI не выполняет auto-login; API-тест проверяет толь�
 
 Нет password, passwordHash, passwordConfirm.
 
-accessToken и refreshToken присутствуют только в предназначенных полях.
+accessToken находится в теле ответа; refresh token устанавливается в HttpOnly cookie и отсутствует в теле AuthResponse.
 
 Секреты не сохраняются в отчёте в открытом виде.
 
 ## 6. Пример связанного API-автотеста
 
-Пример приведён теоретически; фактический запуск выполняется после доступности backend и подтверждения OpenAPI.
+Пример проверяет контракт backend: 201, поля тела ответа и refresh_token cookie.
 
-response = await api_client.post( "/auth/register", json={ "email": unique_email, "password": "Strong123!", "firstName": "Иван", "lastName": "Иванов", }, ) assert response.status_code in (200, 201) body = response.json() assert body["userId"] assert body["accessToken"] assert body["refreshToken"] assert "password" not in body assert "passwordHash" not in body
+response = await api_client.post( "/api/auth/register", json={ "email": unique_email, "password": "Strong123!", "firstName": "Иван", "lastName": "Иванов", }, ) assert response.status_code == 201 body = response.json() assert body["userId"] assert body["accessToken"] assert "refreshToken" not in body
+assert "refresh_token=" in response.headers["set-cookie"] assert "password" not in body assert "passwordHash" not in body
 
 ## 7. Критерии завершения
 
-Подтвердить HTTP-код регистрации и OpenAPI.
+Проверить POST /api/auth/register: 201 Created, accessToken в теле, refresh_token в Set-Cookie.
 
-Тест REG-001 проходит напрямую против backend.
+Тест API-часть REG-001 соответствует контракту backend; UI-часть расходится с требованием auto-login.
 
-REG-002 auto-login выполняется после интеграции frontend/backend.
+REG-002 должен пройти после исправления auto-login согласно требованию. Текущая реализация расходится с ожидаемым поведением.
 
-Access/refresh tokens присутствуют в AuthResponse.
+accessToken присутствует в AuthResponse; refresh token передаётся cookie.
 
-P0 пройден; Blocker/Critical отсутствуют.
+Регистрационные API-ожидания соответствуют контракту; UI-поведение auto-login остаётся несоответствием, отмеченным в REG-001/002.
 
 ## 8. Открытые вопросы
 
-Подтвердить точные HTTP-коды и формат ошибок в Swagger/OpenAPI.
+Проверить одинаковые сообщения API при неверном пароле и неизвестном email, чтобы не раскрывать наличие аккаунта.
 
-Уточнить context path: /auth/... или /api/auth/....
-
-Тесты выполняются напрямую против backend, так как frontend и backend пока не соединены.
-
-Не использовать реальные пароли, email и JWT в отчётах или логах.
-
-Подтвердить точный endpoint Spring Security protected resource, например /courses.
-
-Подтвердить формат ответа refresh: полный AuthResponse или отдельный token response.
-
-Уточнить: автоматическое обновление выполняется frontend/API-клиентом после 401, а не самим Spring Security.
-
-Невалидный refresh token нельзя обновить автоматически; требуется повторная авторизация.
+Не включать пароли и JWT в отчёты.
