@@ -2,7 +2,7 @@
 
 **TEST CASES АВТОРИЗАЦИЯ ПОЛЬЗОВАТЕЛЯ**
 
-Java/Spring Boot backend • Python API automation • US-01
+Java/Spring Boot API • React frontend • US-01
 
 ## 1. Цель и область
 
@@ -13,25 +13,26 @@ Java/Spring Boot backend • Python API automation • US-01
 | **Параметр** | **Правило** |
 | --- | --- |
 | Auto-login после регистрации | Нет; наличие токенов в API-ответе не означает автоматический вход на frontend. |
-| Токены после регистрации | Да: accessToken и refreshToken входят в AuthResponse. |
-| Login | Возвращает новую AuthResponse с access/refresh tokens. |
-| Refresh endpoint | POST /auth/refresh. |
-| Refresh response | Возвращается новая пара accessToken и refreshToken. |
+| Токены после регистрации | AuthResponse содержит accessToken; refresh token передаётся в HttpOnly cookie refresh_token. |
+| Login | Возвращает AuthResponse с accessToken; refresh token устанавливается в HttpOnly cookie. |
+| Refresh endpoint | POST /api/auth/refresh. |
+| Refresh response | Возвращается новый accessToken; refresh cookie ротируется. |
 | Rotation | Да; старый refresh token после успешного refresh повторно использовать нельзя. |
 | Access token TTL | 60 минут. |
-| Истёкший access token | Защищённый запрос отклоняется Spring Security; клиент выполняет refresh и повторяет запрос. |
+| Refresh cookie TTL | 7 дней; HttpOnly. |
+| Истёкший access token | API client вызывает refresh с cookie, сохраняет новый accessToken и повторяет запрос. |
 | Невалидный/отозванный refresh token | Автоматическое обновление невозможно; требуется повторная авторизация. |
 
 ## 3. API-контракт
 
 | **Элемент** | **Значение** |
 | --- | --- |
-| Login endpoint | POST /auth/login |
+| Login endpoint | POST /api/auth/login |
 | Login DTO | LoginRequest: email, password |
-| Refresh endpoint | POST /auth/refresh |
-| Refresh DTO | RefreshRequest: refreshToken |
-| Response | AuthResponse: userId, email, firstName, lastName, accessToken, refreshToken |
-| Protected endpoint | Любой endpoint, защищённый Spring Security; пример GET /courses |
+| Refresh endpoint | POST /api/auth/refresh |
+| Refresh DTO | Тело пустое; refresh token передаётся в HttpOnly cookie refresh_token |
+| Response | AuthResponse body: userId, email, firstName, lastName, accessToken; refresh_token передаётся Set-Cookie |
+| Protected endpoint | Любой endpoint, защищённый Spring Security; пример GET /api/courses |
 | Access token TTL | 60 минут |
 | Refresh rotation | Да; после refresh старый refresh token недействителен |
 
@@ -55,7 +56,7 @@ Java/Spring Boot backend • Python API automation • US-01
 | LOGIN-005 | Несуществующий email | P0 | Negative/Security | Да |
 | LOGIN-006 | Refresh возвращает новую пару токенов | P0 | Token/API | Да |
 | LOGIN-007 | Старый refresh token отклоняется после rotation | P0 | Security/API | Да |
-| LOGIN-008 | Истёкший access token запускает refresh flow | P1 | Integration | После FE-клиента |
+| LOGIN-008 | Истёкший access token запускает refresh flow | P1 | Integration | Да |
 | LOGIN-009 | Невалидный refresh token | P0 | Security/API | Да |
 
 ### LOGIN-001 — Успешная авторизация
@@ -63,7 +64,7 @@ Java/Spring Boot backend • Python API automation • US-01
 | **Предусловия** | Пользователь зарегистрирован; известны email/password. |
 | --- | --- |
 | **Приоритет** | P0 / Critical |
-| **Endpoint** | POST /auth/login |
+| **Endpoint** | POST /api/auth/login |
 
 #### Шаги
 
@@ -81,7 +82,7 @@ Java/Spring Boot backend • Python API automation • US-01
 
 Есть userId, email, firstName, lastName.
 
-Есть accessToken и refreshToken.
+Есть accessToken в теле ответа и HttpOnly refresh_token cookie.
 
 Токены непустые и соответствуют контракту.
 
@@ -140,13 +141,13 @@ Spring Security принимает token.
 
 Токены не выдаются.
 
-Ответ не раскрывает существование пользователя.
+Текущая реализация раскрывает наличие аккаунта: для неизвестного email и неверного пароля возвращаются разные сообщения. Сверка LOGIN-005: Fail.
 
 ### LOGIN-006 — Refresh возвращает новую пару
 
 | **Приоритет** | P0 / Critical |
 | --- | --- |
-| **Endpoint** | POST /auth/refresh |
+| **Endpoint** | POST /api/auth/refresh |
 
 #### Шаги
 
@@ -154,17 +155,17 @@ Spring Security принимает token.
 
 Сохранить старую пару.
 
-Отправить refreshToken на /auth/refresh.
+Отправить POST /api/auth/refresh с refresh_token cookie, без refreshToken в теле.
 
 #### Ожидаемый результат
 
 Ответ успешен.
 
-Возвращаются новый accessToken и новый refreshToken.
+В теле ответа возвращается новый accessToken; в Set-Cookie устанавливается новая refresh_token cookie.
 
 Новый accessToken отличается от старого.
 
-Новый refreshToken отличается от старого.
+Set-Cookie содержит новый refresh_token, отличный от старого.
 
 Срок нового accessToken — 60 минут.
 
@@ -175,9 +176,9 @@ Spring Security принимает token.
 
 #### Шаги
 
-Выполнить refresh с действующим токеном.
+Выполнить refresh с действующей refresh_token cookie.
 
-Повторно отправить старый refreshToken.
+Повторить запрос со старым значением cookie.
 
 #### Ожидаемый результат
 
@@ -185,13 +186,13 @@ Spring Security принимает token.
 
 Старый refreshToken после rotation отклоняется.
 
-Новая пара не выдаётся по старому токену.
+Повторный запрос со старым cookie отклоняется; новый accessToken не выдаётся.
 
 ### LOGIN-008 — Истёкший access token
 
 | **Приоритет** | P1 |
 | --- | --- |
-| **Тип** | Integration; после реализации API-клиента |
+| **Тип** | Integration; frontend API client реализован |
 
 #### Шаги
 
@@ -207,7 +208,7 @@ Spring Security принимает token.
 
 Первый запрос отклонён Spring Security.
 
-Refresh возвращает новую пару.
+Refresh возвращает новый accessToken в body и обновляет refresh_token cookie.
 
 Повторный запрос успешен.
 
@@ -220,11 +221,11 @@ Refresh возвращает новую пару.
 
 #### Шаги
 
-Отправить пустой, повреждённый, истёкший или отозванный refreshToken.
+Отправить запрос без refresh_token cookie, с повреждённой, истёкшей или отозванной cookie.
 
 #### Ожидаемый результат
 
-400/401 согласно контракту.
+401 Unauthorized.
 
 Новая пара токенов не выдаётся.
 
@@ -232,9 +233,22 @@ Refresh возвращает новую пару.
 
 ## 6. Пример связанного API-автотеста
 
-Пример приведён теоретически; фактический запуск выполняется после доступности backend и подтверждения OpenAPI.
+Проверяется accessToken в теле ответа и ротация refresh_token cookie.
 
-login = await api_client.post( "/auth/login", json={ "email": user_email, "password": "Strong123!", }, ) assert login.status_code == 200 old = login.json() refresh = await api_client.post( "/auth/refresh", json={"refreshToken": old["refreshToken"]}, ) assert refresh.status_code == 200 new = refresh.json() assert new["accessToken"] != old["accessToken"] assert new["refreshToken"] != old["refreshToken"] old_refresh = await api_client.post( "/auth/refresh", json={"refreshToken": old["refreshToken"]}, ) assert old_refresh.status_code in (400, 401)
+login = await api_client.post("/api/auth/login", json={"email": user_email, "password": "Strong123!"})
+assert login.status_code == 200
+old = login.json()
+assert old["accessToken"]
+assert "refreshToken" not in old
+old_cookie = login.cookies["refresh_token"]
+refresh = await api_client.post("/api/auth/refresh", cookies={"refresh_token": old_cookie})
+assert refresh.status_code == 200
+new = refresh.json()
+new_cookie = refresh.cookies["refresh_token"]
+assert new["accessToken"] != old["accessToken"]
+assert new_cookie != old_cookie
+old_refresh = await api_client.post("/api/auth/refresh", cookies={"refresh_token": old_cookie})
+assert old_refresh.status_code == 401
 
 ## 7. Критерии завершения
 
@@ -248,22 +262,10 @@ Refresh выдаёт новую пару токенов.
 
 Истёкший access token обрабатывается через refresh flow.
 
-P0 пройден; Blocker/Critical отсутствуют.
+LOGIN-005 не соответствует требованию не раскрывать наличие аккаунта; токен-контракт остальных кейсов исправлен по реализации.
 
 ## 8. Открытые вопросы
 
-Подтвердить точные HTTP-коды и формат ошибок в Swagger/OpenAPI.
+Устранить различие сообщений при неверном пароле и неизвестном email, чтобы не раскрывать наличие аккаунта.
 
-Уточнить context path: /auth/... или /api/auth/....
-
-Тесты выполняются напрямую против backend, так как frontend и backend пока не соединены.
-
-Не использовать реальные пароли, email и JWT в отчётах или логах.
-
-Подтвердить точный endpoint Spring Security protected resource, например /courses.
-
-Подтвердить формат ответа refresh: полный AuthResponse или отдельный token response.
-
-Уточнить: автоматическое обновление выполняется frontend/API-клиентом после 401, а не самим Spring Security.
-
-Невалидный refresh token нельзя обновить автоматически; требуется повторная авторизация.
+Не включать пароли и JWT в отчёты.
